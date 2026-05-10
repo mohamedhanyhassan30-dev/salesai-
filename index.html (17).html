@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sales AI — نظام إدارة العملاء الذكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #18181f;
+  --bg4: #1e1e28;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f0f5;
+  --text2: #9090a8;
+  --text3: #5a5a70;
+  --purple: #7c5cfc;
+  --purple2: #9d7fff;
+  --purple-bg: rgba(124,92,252,0.12);
+  --purple-border: rgba(124,92,252,0.3);
+  --green: #22c55e;
+  --green-bg: rgba(34,197,94,0.1);
+  --amber: #f59e0b;
+  --amber-bg: rgba(245,158,11,0.1);
+  --red: #ef4444;
+  --red-bg: rgba(239,68,68,0.1);
+  --teal: #14b8a6;
+  --teal-bg: rgba(20,184,166,0.1);
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --font: 'IBM Plex Sans Arabic', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── GRID BG ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(124,92,252,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,92,252,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app { position: relative; z-index: 1; }
+
+/* ── SCREENS ── */
+.scr { display: none; }
+.scr.on { display: block; }
+
+/* ── LOGIN ── */
+#s-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+#s-login.on { display: flex; }
+
+.login-box {
+  width: 100%;
+  max-width: 380px;
+}
+
+.logo-mark {
+  width: 60px; height: 60px;
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-border);
+  border-radius: var(--radius-lg);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1.25rem;
+  font-size: 26px;
+}
+
+.login-title {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.login-title h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.5px; }
+.login-title p { color: var(--text2); font-size: 13px; margin-top: 4px; }
+
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+}
+
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+
+.field select,
+.field input[type="password"],
+.field input[type="text"],
+.field input[type="date"],
+.field input[type="email"],
+.field textarea,
+select, input[type="date"], input[type="text"], input[type="email"], textarea {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 9px 12px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+select:focus, input:focus, textarea:focus { border-color: var(--purple); }
+textarea { resize: vertical; min-height: 80px; }
+option { background: var(--bg3); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 8px 16px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--bg3); border-color: var(--border2); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-primary { background: var(--purple); border-color: var(--purple); color: #fff; font-weight: 500; }
+.btn-primary:hover { background: #6b4de8; border-color: #6b4de8; }
+.btn-full { width: 100%; justify-content: center; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-icon { padding: 8px; }
+
+.error-msg { color: var(--red); font-size: 12px; text-align: center; margin-top: 8px; display: none; }
+
+/* ── LAYOUT ── */
+#app-shell { min-height: 100vh; }
+
+.topbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.topbar-logo { font-size: 15px; font-weight: 600; color: var(--purple2); letter-spacing: -0.3px; }
+.topbar-sep { width: 1px; height: 20px; background: var(--border2); }
+.topbar-user { display: flex; align-items: center; gap: 8px; }
+
+.avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: var(--purple2);
+  flex-shrink: 0;
+}
+.avatar-lg {
+  width: 44px; height: 44px;
+  font-size: 16px;
+}
+
+.main-content { padding: 1.5rem; max-width: 780px; margin: 0 auto; }
+
+/* ── METRICS ── */
+.metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+
+.metric-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+}
+.metric-card .mc-val { font-size: 26px; font-weight: 600; font-family: var(--mono); line-height: 1; }
+.metric-card .mc-lbl { font-size: 11px; color: var(--text2); margin-top: 5px; }
+
+/* ── SECTION CARD ── */
+.section-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.section-title {
+  font-size: 13px; font-weight: 500;
+  color: var(--text2);
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 7px;
+}
+.section-title .icon { font-size: 15px; }
+
+/* ── TAGS ── */
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 100px;
+  font-weight: 500;
+}
+.tag-hot { background: rgba(239,68,68,0.12); color: #f87171; }
+.tag-warm { background: rgba(245,158,11,0.12); color: #fbbf24; }
+.tag-cold { background: rgba(148,163,184,0.1); color: #94a3b8; }
+.tag-won { background: rgba(34,197,94,0.12); color: #4ade80; }
+.tag-lost { background: rgba(239,68,68,0.08); color: #f87171; opacity: 0.7; }
+
+/* ── CLIENT ROW ── */
+.client-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.1s;
+  border-radius: var(--radius);
+  margin: 0 -4px;
+  padding-left: 4px; padding-right: 4px;
+}
+.client-row:last-child { border-bottom: none; }
+.client-row:hover { background: var(--bg3); }
+
+.client-info { flex: 1; min-width: 0; }
+.client-name { font-weight: 500; font-size: 13px; }
+.client-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+.prob-bar { height: 3px; background: var(--bg4); border-radius: 2px; margin-top: 5px; overflow: hidden; }
+.prob-fill { height: 100%; border-radius: 2px; background: var(--purple); transition: width 0.4s; }
+
+.prob-num { font-family: var(--mono); font-size: 13px; font-weight: 500; min-width: 36px; text-align: left; }
+
+/* ── FOLLOWUP ITEM ── */
+.fu-item {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-right: 3px solid var(--purple);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.fu-item:hover { border-color: var(--purple); }
+.fu-item-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.fu-name { font-weight: 500; font-size: 13px; }
+.fu-msg { font-size: 12px; color: var(--purple2); line-height: 1.5; }
+
+/* ── STEP WIZARD ── */
+.step-bar { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+.step-dot { flex: 1; height: 3px; background: var(--bg4); border-radius: 2px; transition: background 0.3s; }
+.step-dot.on { background: var(--purple); }
+.step-dot.done { background: var(--green); }
+
+.step-label { font-size: 11px; color: var(--text2); margin-bottom: 1rem; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; }
+
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+/* ── AI BOX ── */
+.ai-box {
+  background: linear-gradient(135deg, rgba(124,92,252,0.08), rgba(124,92,252,0.04));
+  border: 1px solid var(--purple-border);
+  border-radius: var(--radius-xl);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.ai-label {
+  font-size: 11px;
+  color: var(--purple2);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.ai-text { font-size: 13px; color: var(--text); line-height: 1.7; }
+
+/* ── LOADER ── */
+.loader { display: flex; align-items: center; gap: 10px; color: var(--text2); font-size: 13px; padding: 8px 0; }
+.dots span { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--purple); animation: pulse 1.2s infinite; }
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse { 0%,80%,100% { opacity: 0.2; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+
+/* ── ACTION ITEM ── */
+.action-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 9px 0; border-bottom: 1px solid var(--border);
+}
+.action-item:last-child { border-bottom: none; }
+.action-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: var(--purple2);
+  flex-shrink: 0; margin-top: 1px;
+}
+.action-text { font-size: 13px; line-height: 1.6; }
+
+/* ── SCRIPT BOX ── */
+.script-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-line;
+  color: var(--text);
+}
+
+/* ── MISC ── */
+.sep { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+.badge { font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 100px; }
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+.badge-purple { background: var(--purple-bg); color: var(--purple2); }
+
+.wa-pill {
+  background: rgba(37,211,102,0.1);
+  border: 1px solid rgba(37,211,102,0.2);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #25d366;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+.wa-pill .wa-label { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px; opacity: 0.7; }
+
+.range-row { display: flex; align-items: center; gap: 10px; }
+.range-row input[type=range] { flex: 1; accent-color: var(--purple); }
+.range-val { font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--purple2); min-width: 40px; text-align: left; }
+
+.reply-item { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.reply-item:last-child { border-bottom: none; }
+.reply-date { font-size: 11px; color: var(--text3); }
+.reply-txt { font-size: 13px; margin-top: 2px; }
+
+.empty-state { text-align: center; padding: 2rem; color: var(--text2); font-size: 13px; }
+
+/* ── FILTER BAR ── */
+.filter-bar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.filter-btn {
+  padding: 5px 12px; border-radius: 100px; font-size: 12px; cursor: pointer;
+  background: var(--bg3); border: 1px solid var(--border2); color: var(--text2);
+  transition: all 0.15s;
+}
+.filter-btn.active { background: var(--purple-bg); border-color: var(--purple-border); color: var(--purple2); }
+
+/* ── BACK BAR ── */
+.back-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; }
+.back-bar h2 { font-size: 16px; font-weight: 500; }
+
+/* ── NOTES BOX ── */
+.note-item { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.note-item:last-child { border-bottom: none; }
+.note-icon { font-size: 14px; flex-shrink: 0; margin-top: 2px; }
+.note-text { font-size: 13px; line-height: 1.6; }
+
+/* ── DETAIL FIELD ── */
+.detail-field { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.detail-field:last-child { border-bottom: none; }
+.df-label { font-size: 12px; color: var(--text2); min-width: 100px; flex-shrink: 0; padding-top: 1px; }
+.df-val { font-size: 13px; }
+
+/* ── HISTORY ── */
+.history-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.history-date { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+.history-text { font-size: 13px; line-height: 1.6; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 10px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══════════════════════════════════ LOGIN ═══════════════════════════════════ -->
+<div class="scr on" id="s-login">
+  <div class="login-box">
+    <div class="logo-mark">⚡</div>
+    <div class="login-title">
+      <h1>Sales AI</h1>
+      <p>نظام إدارة العملاء الذكي</p>
+    </div>
+    <div class="card">
+      <div class="field">
+        <label>اختر اسمك</label>
+        <select id="lgn-name">
+          <option value="">— اختر السيلز —</option>
+          <option>محمد صابر</option>
+          <option>نرمين يوسف</option>
+          <option>نورهان سعد</option>
+          <option>آية خالد</option>
+          <option>أحمد سامح</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>الباسورد</label>
+        <input type="password" id="lgn-pass" placeholder="أدخل الباسورد"/>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="login()">دخول ←</button>
+      <p class="error-msg" id="lgn-err">اسم مستخدم أو باسورد غلط</p>
+      <p style="font-size:11px;color:var(--text3);text-align:center;margin-top:10px">الباسورد الافتراضي: 1234</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ MAIN SHELL ═══════════════════════════════════ -->
+<div id="app-shell" style="display:none">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-logo">⚡ Sales AI</span>
+      <div class="topbar-sep"></div>
+      <div class="topbar-user">
+        <div class="avatar" id="top-av"></div>
+        <span style="font-size:13px;font-weight:500" id="top-name"></span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:12px;color:var(--text2)" id="top-date"></span>
+      <button class="btn btn-sm" onclick="showScreen('s-new')">+ اجتماع جديد</button>
+      <button class="btn btn-sm btn-icon" onclick="logout()" title="خروج">⇥</button>
+    </div>
+  </div>
+
+  <!-- SCREENS inside shell -->
+  <div id="s-dash" class="scr on">
+    <div class="main-content">
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="mc-val" id="m-total">0</div>
+          <div class="mc-lbl">إجمالي العملاء</div>
+        </div>
+        <div class="metric-card">
+          <div class="mc-val" id="m-hot" style="color:var(--red)">0</div>
+          <div class="mc-lbl">ساخنين</div>
+        </div>
+        <div class="metric-card">
+          <div class="mc-val" id="m-closed" style="color:var(--green)">0</div>
+          <div class="mc-lbl">تم التقفيل</div>
+        </div>
+        <div class="metric-card">
+          <div class="mc-val" id="m-fu" style="color:var(--purple2)">0</div>
+          <div class="mc-lbl">فولو أب اليوم</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span class="icon">🔔</span> فولو أب اليوم</div>
+        <div id="d-fu-list">
+          <div class="empty-state">لا يوجد فولو أب مجدول اليوم</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div class="section-title" style="margin-bottom:0"><span class="icon">👥</span> كل العملاء</div>
+          <div class="filter-bar" style="margin-bottom:0">
+            <div class="filter-btn active" onclick="setFilter('')">الكل</div>
+            <div class="filter-btn" onclick="setFilter('تواصل أولي')">تواصل أولي</div>
+            <div class="filter-btn" onclick="setFilter('عرض سعر')">عرض سعر</div>
+            <div class="filter-btn" onclick="setFilter('مفاوضات')">مفاوضات</div>
+            <div class="filter-btn" onclick="setFilter('قفلنا')">قفلنا</div>
+          </div>
+        </div>
+        <div id="d-clients-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW MEETING -->
+  <div id="s-new" class="scr">
+    <div class="main-content">
+      <div class="back-bar">
+        <button class="btn btn-sm btn-icon" onclick="showScreen('s-dash')">←</button>
+        <h2>تسجيل اجتماع جديد</h2>
+      </div>
+
+      <div class="step-bar">
+        <div class="step-dot on" id="sd0"></div>
+        <div class="step-dot" id="sd1"></div>
+        <div class="step-dot" id="sd2"></div>
+      </div>
+
+      <div class="section-card">
+        <!-- STEP 0: client data -->
+        <div id="step-0">
+          <div class="step-label">بيانات العميل</div>
+          <div class="g2" style="margin-bottom:10px">
+            <div class="field"><label>اسم الشركة / العميل *</label><input type="text" id="f-cn" placeholder="مثال: شركة النور للتجارة"/></div>
+            <div class="field"><label>اسم الشخص المسؤول</label><input type="text" id="f-pn" placeholder="مثال: م. أحمد علي"/></div>
+          </div>
+          <div class="g2" style="margin-bottom:10px">
+            <div class="field"><label>رقم التليفون</label><input type="text" id="f-ph" placeholder="01X XXXX XXXX"/></div>
+            <div class="field"><label>القطاع / النشاط</label><input type="text" id="f-ind" placeholder="مثال: تجارة، مقاولات، خدمات..."/></div>
+          </div>
+          <div class="field"><label>الإيميل (اختياري)</label><input type="email" id="f-em" placeholder="name@company.com"/></div>
+          <div class="field"><label>ملاحظات عامة عن العميل</label><textarea id="f-cnotes" placeholder="أي خلفية مهمة تعرفها عن العميل..."></textarea></div>
+        </div>
+
+        <!-- STEP 1: meeting details -->
+        <div id="step-1" style="display:none">
+          <div class="step-label">تفاصيل الاجتماع</div>
+          <div class="g2" style="margin-bottom:10px">
+            <div class="field"><label>تاريخ الاجتماع</label><input type="date" id="f-dt"/></div>
+            <div class="field"><label>طريقة التواصل</label>
+              <select id="f-mt">
+                <option>وجه لوجه</option>
+                <option>مكالمة هاتفية</option>
+                <option>زووم / أون لاين</option>
+                <option>واتساب</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>ملخص الاجتماع بالتفصيل — إيه اللي اتكلمنا فيه؟ إيه احتياجات العميل؟ إيه ردود أفعاله؟</label>
+            <textarea id="f-sum" style="min-height:110px" placeholder="اكتب كل حاجة مهمة قالها العميل، احتياجاته، ردود أفعاله على العرض، أسئلته، مخاوفه..."></textarea>
+          </div>
+          <div class="field">
+            <label>الاعتراضات والنقاط الصعبة (مهم جداً)</label>
+            <textarea id="f-obj" placeholder="مثال: قال غالي، قال بفكر، عنده مورد تاني، مش محتاج دلوقتي، محتاج يوافق مدير..."></textarea>
+          </div>
+        </div>
+
+        <!-- STEP 2: evaluation -->
+        <div id="step-2" style="display:none">
+          <div class="step-label">التقييم والمرحلة</div>
+          <div class="g2" style="margin-bottom:10px">
+            <div class="field"><label>المرحلة الحالية</label>
+              <select id="f-stg">
+                <option>تواصل أولي</option>
+                <option>عرض سعر</option>
+                <option>مفاوضات</option>
+                <option>قفلنا</option>
+                <option>مش مهتم</option>
+              </select>
+            </div>
+            <div class="field"><label>مستوى تفاعل العميل</label>
+              <select id="f-int">
+                <option value="5">مهتم جداً ومتحمس 🔥</option>
+                <option value="4">مهتم</option>
+                <option value="3" selected>محايد</option>
+                <option value="2">بارد وغير مستجيب</option>
+                <option value="1">مش مهتم خالص</option>
+              </select>
+            </div>
+          </div>
+          <div class="g2" style="margin-bottom:10px">
+            <div class="field"><label>الميزانية المتوقعة</label><input type="text" id="f-bud" placeholder="مثال: 50,000 جنيه"/></div>
+            <div class="field"><label>قيمة الصفقة المتوقعة</label><input type="text" id="f-val" placeholder="مثال: 80,000 جنيه"/></div>
+          </div>
+          <div class="field"><label>موعد الفولو أب</label><input type="date" id="f-fu"/></div>
+          <div class="field">
+            <label>احتمالية التقفيل (تقديرك أنت): <span id="prob-v" style="color:var(--purple2);font-family:var(--mono)">50%</span></label>
+            <div class="range-row" style="margin-top:6px">
+              <input type="range" min="0" max="100" step="1" value="50" id="f-prob" oninput="document.getElementById('prob-v').textContent=this.value+'%'"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- NAVIGATION -->
+        <div style="display:flex;gap:8px;margin-top:1.25rem;border-top:1px solid var(--border);padding-top:1rem">
+          <button class="btn" id="btn-back" style="display:none" onclick="prevStep()">← السابق</button>
+          <button class="btn btn-primary" id="btn-next" style="flex:1" onclick="nextStep()">التالي →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI ANALYSIS -->
+  <div id="s-ai" class="scr">
+    <div class="main-content">
+      <div class="back-bar">
+        <button class="btn btn-sm btn-icon" onclick="showScreen('s-dash')">⌂</button>
+        <h2>تحليل الاجتماع بالذكاء الاصطناعي</h2>
+      </div>
+
+      <div class="ai-box">
+        <div class="ai-label">⚡ Claude AI — تحليل ذكي</div>
+        <div id="ai-main">
+          <div class="loader"><div class="dots"><span></span><span></span><span></span></div> Claude بيحلل الاجتماع...</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span class="icon">📋</span> خطوات تانية تعملها مع العميل</div>
+        <div id="ai-actions">
+          <div class="loader"><div class="dots"><span></span><span></span><span></span></div> بيحضر الخطوات...</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span class="icon">📞</span> سكريبت مكالمة الفولو أب</div>
+        <div id="ai-script">
+          <div class="loader"><div class="dots"><span></span><span></span><span></span></div> بيكتب السكريبت...</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span class="icon">💬</span> رسالة واتساب للفولو أب</div>
+        <div id="ai-wa">
+          <div class="loader"><div class="dots"><span></span><span></span><span></span></div> بيكتب الرسالة...</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span class="icon">⚠️</span> ملاحظات وتحسينات</div>
+        <div id="ai-notes">
+          <div class="loader"><div class="dots"><span></span><span></span><span></span></div> بيراجع الأداء...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLIENT DETAIL -->
+  <div id="s-client" class="scr">
+    <div class="main-content">
+      <div class="back-bar">
+        <button class="btn btn-sm btn-icon" onclick="showScreen('s-dash')">←</button>
+        <h2 id="cl-title">تفاصيل العميل</h2>
+      </div>
+      <div id="cl-body"></div>
+    </div>
+  </div>
+</div><!-- end app-shell -->
+
+</div><!-- end app -->
+
+<script>
+/* ────────────────────────────── CONFIG ────────────────────────────── */
+const PASSWORDS = {
+  'محمد صابر':    '1234',
+  'نرمين يوسف':  '1234',
+  'نورهان سعد':  '1234',
+  'آية خالد':    '1234',
+  'أحمد سامح':   '1234'
+};
+
+/* ────────────────────────────── STATE ────────────────────────────── */
+let CUR = '';
+let DB  = {};
+let STEP = 0;
+let FILTER = '';
+let LAST_MTG = null;
+
+/* ────────────────────────────── STORAGE ────────────────────────────── */
+function stKey(k){ return 'salesai__' + k; }
+function stLoad(k){ try{ return JSON.parse(localStorage.getItem(stKey(k)) || '[]'); }catch(e){ return []; } }
+function stSave(k,v){ try{ localStorage.setItem(stKey(k), JSON.stringify(v)); }catch(e){} }
+function getClients(){ return DB[CUR] || []; }
+function saveClients(){ stSave(CUR, DB[CUR]); }
+
+/* ────────────────────────────── AUTH ────────────────────────────── */
+function login(){
+  const name = document.getElementById('lgn-name').value;
+  const pass = document.getElementById('lgn-pass').value;
+  if(!name){ alert('اختار اسمك!'); return; }
+  if(PASSWORDS[name] && pass !== PASSWORDS[name]){
+    document.getElementById('lgn-err').style.display = 'block';
+    return;
+  }
+  document.getElementById('lgn-err').style.display = 'none';
+  CUR = name;
+  DB[CUR] = stLoad(CUR);
+  initShell();
+}
+
+function initShell(){
+  document.getElementById('s-login').classList.remove('on');
+  document.getElementById('app-shell').style.display = 'block';
+  document.getElementById('top-av').textContent  = CUR[0];
+  document.getElementById('top-name').textContent = CUR;
+  const now = new Date();
+  document.getElementById('top-date').textContent = now.toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const td = now.toISOString().split('T')[0];
+  document.getElementById('f-dt').value = td;
+  const fu = new Date(now); fu.setDate(fu.getDate()+3);
+  document.getElementById('f-fu').value = fu.toISOString().split('T')[0];
+  STEP = 0; updateStepUI();
+  showScreen('s-dash');
+}
+
+function logout(){
+  CUR = ''; DB = {};
+  document.getElementById('app-shell').style.display = 'none';
+  document.getElementById('s-login').classList.add('on');
+  document.getElementById('lgn-pass').value = '';
+  document.getElementById('lgn-name').value = '';
+}
+
+/* ────────────────────────────── SCREENS ────────────────────────────── */
+function showScreen(id){
+  document.querySelectorAll('#app-shell .scr').forEach(s => s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  if(id === 's-dash') renderDash();
+}
+
+/* ────────────────────────────── DASHBOARD ────────────────────────────── */
+function renderDash(){
+  const cl = getClients();
+  const td = new Date().toISOString().split('T')[0];
+  document.getElementById('m-total').textContent  = cl.length;
+  document.getElementById('m-hot').textContent    = cl.filter(c => c.int >= 4 && c.stg !== 'قفلنا' && c.stg !== 'مش مهتم').length;
+  document.getElementById('m-closed').textContent = cl.filter(c => c.stg === 'قفلنا').length;
+  const fuToday = cl.filter(c => c.fu === td);
+  document.getElementById('m-fu').textContent     = fuToday.length;
+
+  const fuEl = document.getElementById('d-fu-list');
+  fuEl.innerHTML = fuToday.length === 0
+    ? '<div class="empty-state">لا يوجد فولو أب مجدول اليوم</div>'
+    : fuToday.map(c => `
+      <div class="fu-item" onclick="openClient(${c.id})">
+        <div class="fu-item-top">
+          <span class="fu-name">${c.cn}</span>
+          <span class="tag ${tagCls(c)}">${c.stg}</span>
+        </div>
+        <div class="fu-msg">${c.fuMsg || 'تابع العميل'}</div>
+        ${c.callScript ? '<div style="font-size:11px;color:var(--text3);margin-top:3px">📞 سكريبت المكالمة جاهز</div>' : ''}
+      </div>`).join('');
+
+  renderClients();
+}
+
+function tagCls(c){
+  if(c.stg === 'قفلنا')    return 'tag-won';
+  if(c.stg === 'مش مهتم')  return 'tag-lost';
+  if(c.int >= 4)            return 'tag-hot';
+  if(c.int >= 3)            return 'tag-warm';
+  return 'tag-cold';
+}
+
+function setFilter(f){
+  FILTER = f;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === (f || 'الكل'));
+  });
+  renderClients();
+}
+
+function renderClients(){
+  const cl = getClients();
+  const fl = FILTER ? cl.filter(c => c.stg === FILTER) : cl;
+  const el = document.getElementById('d-clients-list');
+  if(fl.length === 0){
+    el.innerHTML = '<div class="empty-state">لا يوجد عملاء — اضغط "+ اجتماع جديد" لتسجيل أول عميل</div>';
+    return;
+  }
+  el.innerHTML = fl.map(c => `
+    <div class="client-row" onclick="openClient(${c.id})">
+      <div class="avatar">${c.cn[0]}</div>
+      <div class="client-info">
+        <div style="display:flex;align-items:center;gap:7px">
+          <span class="client-name">${c.cn}</span>
+          <span class="tag ${tagCls(c)}">${c.stg}</span>
+        </div>
+        <div class="client-sub">${c.pn || ''} ${c.ind ? '· ' + c.ind : ''}</div>
+        <div class="prob-bar"><div class="prob-fill" style="width:${c.prob}%"></div></div>
+      </div>
+      <div class="prob-num" style="color:${c.prob>=70?'var(--green)':c.prob>=40?'var(--amber)':'var(--red)'}">${c.prob}%</div>
+    </div>`).join('');
+}
+
+/* ────────────────────────────── WIZARD ────────────────────────────── */
+function nextStep(){
+  if(STEP === 0 && !document.getElementById('f-cn').value.trim()){
+    alert('اكتب اسم العميل أولاً!'); return;
+  }
+  if(STEP === 1 && !document.getElementById('f-sum').value.trim()){
+    alert('اكتب ملخص الاجتماع — ده مهم جداً للتحليل!'); return;
+  }
+  if(STEP === 2){ saveMeeting(); return; }
+  STEP++; updateStepUI();
+}
+
+function prevStep(){
+  if(STEP > 0){ STEP--; updateStepUI(); }
+}
+
+function updateStepUI(){
+  for(let i=0;i<3;i++){
+    document.getElementById('step-'+i).style.display = i === STEP ? '' : 'none';
+    const dot = document.getElementById('sd'+i);
+    dot.classList.toggle('on',   i === STEP);
+    dot.classList.toggle('done', i < STEP);
+  }
+  document.getElementById('btn-back').style.display = STEP > 0 ? '' : 'none';
+  document.getElementById('btn-next').textContent   = STEP === 2 ? '⚡ حلل وسيف' : 'التالي →';
+}
+
+/* ────────────────────────────── SAVE ────────────────────────────── */
+function saveMeeting(){
+  const cl  = getClients();
+  const id  = Date.now();
+  const now = new Date();
+  const entry = {
+    id,
+    cn:   document.getElementById('f-cn').value.trim(),
+    pn:   document.getElementById('f-pn').value.trim(),
+    ph:   document.getElementById('f-ph').value.trim(),
+    ind:  document.getElementById('f-ind').value.trim(),
+    em:   document.getElementById('f-em').value.trim(),
+    cnotes: document.getElementById('f-cnotes').value.trim(),
+    dt:   document.getElementById('f-dt').value,
+    mt:   document.getElementById('f-mt').value,
+    sum:  document.getElementById('f-sum').value.trim(),
+    obj:  document.getElementById('f-obj').value.trim(),
+    stg:  document.getElementById('f-stg').value,
+    int:  parseInt(document.getElementById('f-int').value),
+    bud:  document.getElementById('f-bud').value.trim(),
+    val:  document.getElementById('f-val').value.trim(),
+    fu:   document.getElementById('f-fu').value,
+    prob: parseInt(document.getElementById('f-prob').value),
+    fuMsg: '', callScript: '', waMsg: '', aiNotes: '',
+    replies: [],
+    meetings: [],
+    createdAt: now.toISOString()
+  };
+  cl.push(entry);
+  DB[CUR] = cl; saveClients();
+  LAST_MTG = entry;
+
+  /* reset form */
+  ['f-cn','f-pn','f-ph','f-ind','f-em','f-cnotes','f-sum','f-obj','f-bud','f-val'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('f-prob').value = '50';
+  document.getElementById('prob-v').textContent = '50%';
+  STEP = 0; updateStepUI();
+
+  showScreen('s-ai');
+  runAI(entry);
+}
+
+/* ────────────────────────────── AI ────────────────────────────── */
+const INT_LBL = ['','مش مهتم خالص','بارد وغير مستجيب','محايد','مهتم','مهتم جداً ومتحمس'];
+
+async function runAI(e){
+  const allClosed = getClients().filter(c => c.stg === 'قفلنا');
+  const patternsText = allClosed.length > 0
+    ? `بناءً على ${allClosed.length} صفقة تم إغلاقها من قبل مع نفس السيلز، حسّن توصياتك لتتناسب مع ما نجح في السابق.`
+    : '';
+
+  const prompt = `أنت خبير مبيعات محترف ومدرب. مهمتك تحليل اجتماع مبيعات وتقديم توصيات عملية ودقيقة باللغة العربية العامية المصرية.
+
+═══ بيانات الاجتماع ═══
+العميل: ${e.cn}
+الشخص المسؤول: ${e.pn || 'غير محدد'}
+القطاع: ${e.ind || 'غير محدد'}
+طريقة التواصل: ${e.mt}
+ملخص الاجتماع: ${e.sum}
+الاعتراضات: ${e.obj || 'لا يوجد'}
+المرحلة الحالية: ${e.stg}
+تفاعل العميل: ${INT_LBL[e.int]}
+الميزانية المتوقعة: ${e.bud || 'غير محدد'}
+قيمة الصفقة: ${e.val || 'غير محدد'}
+موعد الفولو أب: ${e.fu}
+تقدير السيلز للاحتمالية: ${e.prob}%
+${patternsText}
+
+═══ المطلوب ═══
+أجب بـ JSON صحيح فقط بدون أي نص إضافي قبله أو بعده:
+{
+  "prob_ai": رقم صحيح من 0 لـ 100,
+  "prob_reason": "سبب تقييمك في جملتين",
+  "summary": "تقييم شامل للعميل وحالته في 3 جمل",
+  "strengths": "أقوى نقطة في الاجتماع — جملة واحدة",
+  "actions": [
+    "خطوة عملية 1 واضحة ومحددة",
+    "خطوة عملية 2",
+    "خطوة عملية 3",
+    "خطوة عملية 4"
+  ],
+  "call_script": "سكريبت مكالمة فولو أب كامل: ابدأ بـ 'افتتاح المكالمة:' ثم 'جسم المكالمة:' ثم 'الرد على الاعتراضات:' (لو فيه) ثم 'إنهاء المكالمة:' — كل قسم في سطر جديد",
+  "wa_msg": "رسالة واتساب احترافية ودودة جاهزة للإرسال للعميل مباشرة",
+  "mistakes": [
+    "ملاحظة أو تحسين 1",
+    "ملاحظة أو تحسين 2"
+  ],
+  "next_meeting_agenda": "إيه أجندة الاجتماع التالي لو حصل"
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const raw  = (data.content || []).map(b => b.text || '').join('');
+    let j;
+    try { j = JSON.parse(raw.replace(/```json|```/g,'').trim()); }
+    catch(err) { j = fallback(e); }
+    applyAI(j, e);
+  } catch(err) {
+    applyAI(fallback(e), e);
+  }
+}
+
+function fallback(e){
+  return {
+    prob_ai: e.prob,
+    prob_reason: 'بناءً على بيانات الاجتماع المسجلة.',
+    summary: `العميل ${e.cn} في مرحلة ${e.stg}. تفاعله: ${INT_LBL[e.int]}. الفولو أب في ${e.fu}.`,
+    strengths: 'تسجيل منظم ومفصل لبيانات الاجتماع.',
+    actions: [
+      'ابعتله ملخص الاجتماع على واتساب خلال ساعتين',
+      e.obj ? `جاوب على اعتراضه: "${e.obj.substring(0,40)}..."` : 'ابعتله مواد تسويقية عن المنتج',
+      'حدد خطوة تانية واضحة مع موعد محدد',
+      'سجل تفاصيل الفولو أب في تاسقتك'
+    ],
+    call_script: `افتتاح المكالمة:\nالسلام عليكم ${e.pn || 'حضرتك'}، أنا [اسمك] بتواصل معك متابعة لاجتماعنا.\n\nجسم المكالمة:\nإزيك؟ عايز أعرف إيه رأيك في اللي اتكلمنا فيه؟ عندك أي أسئلة أو استفسارات؟\n\n${e.obj?'الرد على الاعتراضات:\nبخصوص '+e.obj+' — عندي حل مناسب لكم...\n\n':''}إنهاء المكالمة:\nممكن نحدد خطوة تانية؟ إيه أنسب وقت عندك؟`,
+    wa_msg: `السلام عليكم ${e.pn || 'حضرتك'} 👋\n\nشكراً جزيلاً على وقتك في اجتماعنا. كنت سعيد بالتحدث معك عن احتياجاتكم.\n\nلو عندك أي استفسارات أنا في الخدمة دايماً.\n\nبنتظر ردك 🤝`,
+    mistakes: ['راجع تفاصيل الاجتماع وتأكد من اكتمالها'],
+    next_meeting_agenda: 'مناقشة الخطوات التالية والتفاصيل الفنية'
+  };
+}
+
+function applyAI(j, e){
+  const cl  = getClients();
+  const idx = cl.findIndex(c => c.id === e.id);
+  if(idx >= 0){
+    cl[idx].prob        = j.prob_ai || cl[idx].prob;
+    cl[idx].fuMsg       = j.wa_msg   || '';
+    cl[idx].callScript  = j.call_script || '';
+    cl[idx].waMsg       = j.wa_msg   || '';
+    cl[idx].aiNotes     = (j.mistakes || []).join(' | ');
+    cl[idx].aiSummary   = j.summary  || '';
+    cl[idx].nextAgenda  = j.next_meeting_agenda || '';
+    DB[CUR] = cl; saveClients();
+  }
+
+  const pColor = j.prob_ai >= 70 ? 'var(--green)' : j.prob_ai >= 40 ? 'var(--amber)' : 'var(--red)';
+
+  document.getElementById('ai-main').innerHTML = `
+    <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px">
+      <span style="font-size:32px;font-weight:600;font-family:var(--mono);color:${pColor}">${j.prob_ai}%</span>
+      <span style="font-size:13px;color:var(--text2)">احتمالية التقفيل</span>
+    </div>
+    <div class="ai-text" style="margin-bottom:8px">${j.summary || ''}</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:8px">${j.prob_reason || ''}</div>
+    ${j.strengths ? `<div style="background:var(--green-bg);border:1px solid rgba(34,197,94,0.2);border-radius:var(--radius);padding:8px 12px;font-size:12px;color:var(--green)">✓ ${j.strengths}</div>` : ''}
+    ${j.next_meeting_agenda ? `<div style="margin-top:8px;background:var(--teal-bg);border:1px solid rgba(20,184,166,0.2);border-radius:var(--radius);padding:8px 12px;font-size:12px;color:var(--teal)">📅 أجندة الاجتماع القادم: ${j.next_meeting_agenda}</div>` : ''}
+  `;
+
+  document.getElementById('ai-actions').innerHTML = (j.actions || []).map((a,i) => `
+    <div class="action-item">
+      <div class="action-num">${i+1}</div>
+      <div class="action-text">${a}</div>
+    </div>`).join('');
+
+  document.getElementById('ai-script').innerHTML = `<div class="script-box">${j.call_script || 'لا يوجد سكريبت'}</div>`;
+
+  document.getElementById('ai-wa').innerHTML = j.wa_msg
+    ? `<div class="wa-pill"><div class="wa-label">واتساب</div>${j.wa_msg.replace(/\n/g,'<br>')}</div>`
+    : '<div class="empty-state">لا يوجد</div>';
+
+  document.getElementById('ai-notes').innerHTML = (j.mistakes || []).map(m => `
+    <div class="note-item">
+      <div class="note-icon">${m.toLowerCase().includes('ممتاز')||m.includes('تمام') ? '✓' : '⚑'}</div>
+      <div class="note-text">${m}</div>
+    </div>`).join('');
+}
+
+/* ────────────────────────────── CLIENT DETAIL ────────────────────────────── */
+function openClient(id){
+  const cl = getClients();
+  const c  = cl.find(x => x.id === id);
+  if(!c) return;
+
+  document.getElementById('cl-title').textContent = c.cn;
+  const pColor = c.prob >= 70 ? 'var(--green)' : c.prob >= 40 ? 'var(--amber)' : 'var(--red)';
+  const intLbl = INT_LBL[c.int] || '—';
+
+  document.getElementById('cl-body').innerHTML = `
+    <!-- header -->
+    <div class="section-card" style="margin-bottom:.75rem">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div class="avatar avatar-lg">${c.cn[0]}</div>
+        <div>
+          <div style="font-weight:500;font-size:16px">${c.cn}</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px">${c.pn||''} ${c.ind?'· '+c.ind:''}</div>
+          <span class="tag ${tagCls(c)}" style="margin-top:5px">${c.stg}</span>
+        </div>
+        <div style="margin-right:auto;text-align:center">
+          <div style="font-size:28px;font-weight:600;font-family:var(--mono);color:${pColor}">${c.prob}%</div>
+          <div style="font-size:11px;color:var(--text2)">احتمالية التقفيل</div>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div>
+        ${c.ph  ? `<div class="detail-field"><span class="df-label">التليفون</span><span class="df-val">${c.ph}</span></div>` : ''}
+        ${c.em  ? `<div class="detail-field"><span class="df-label">الإيميل</span><span class="df-val">${c.em}</span></div>` : ''}
+        <div class="detail-field"><span class="df-label">التفاعل</span><span class="df-val">${intLbl}</span></div>
+        ${c.bud ? `<div class="detail-field"><span class="df-label">الميزانية</span><span class="df-val">${c.bud}</span></div>` : ''}
+        ${c.val ? `<div class="detail-field"><span class="df-label">قيمة الصفقة</span><span class="df-val">${c.val}</span></div>` : ''}
+        <div class="detail-field"><span class="df-label">الفولو أب</span><span class="df-val">${c.fu||'—'}</span></div>
+        <div class="detail-field"><span class="df-label">تاريخ الاجتماع</span><span class="df-val">${c.dt||'—'}</span></div>
+      </div>
+    </div>
+
+    <!-- ai summary -->
+    ${c.aiSummary ? `<div class="ai-box" style="margin-bottom:.75rem">
+      <div class="ai-label">⚡ تحليل AI</div>
+      <div class="ai-text">${c.aiSummary}</div>
+    </div>` : ''}
+
+    <!-- followup msg -->
+    ${c.fuMsg ? `<div class="section-card">
+      <div class="section-title"><span class="icon">💬</span> رسالة الفولو أب (واتساب)</div>
+      <div class="wa-pill">${c.fuMsg.replace(/\n/g,'<br>')}</div>
+    </div>` : ''}
+
+    <!-- call script -->
+    ${c.callScript ? `<div class="section-card">
+      <div class="section-title"><span class="icon">📞</span> سكريبت المكالمة</div>
+      <div class="script-box">${c.callScript}</div>
+    </div>` : ''}
+
+    <!-- meeting summary -->
+    <div class="section-card">
+      <div class="section-title"><span class="icon">📋</span> ملخص الاجتماع</div>
+      <div style="font-size:13px;line-height:1.7;color:var(--text)">${c.sum||'لا يوجد'}</div>
+      ${c.obj ? `<div class="sep"></div><div style="font-size:12px;color:var(--amber)">⚑ الاعتراضات: ${c.obj}</div>` : ''}
+      ${c.aiNotes ? `<div class="sep"></div><div style="font-size:12px;color:var(--text2)">ملاحظات AI: ${c.aiNotes}</div>` : ''}
+      ${c.nextAgenda ? `<div class="sep"></div><div style="font-size:12px;color:var(--teal)">📅 أجندة قادم: ${c.nextAgenda}</div>` : ''}
+    </div>
+
+    <!-- replies history -->
+    ${c.replies && c.replies.length ? `<div class="section-card">
+      <div class="section-title"><span class="icon">💬</span> سجل ردود العميل</div>
+      ${c.replies.map(r=>`<div class="reply-item"><div class="reply-date">${r.dt}</div><div class="reply-txt">${r.txt}</div></div>`).join('')}
+    </div>` : ''}
+
+    <!-- actions -->
+    <div style="display:flex;gap:8px;margin-bottom:1.5rem">
+      <button class="btn" style="flex:1" onclick="addReply(${c.id})">+ أبديت رد العميل</button>
+      <button class="btn btn-primary" style="flex:1" onclick="newMtgFor('${c.cn}')">+ اجتماع جديد</button>
+    </div>
+  `;
+  showScreen('s-client');
+}
+
+function addReply(id){
+  const txt = prompt('إيه آخر رد من العميل؟ (أو أي تحديث)');
+  if(!txt) return;
+  const cl  = getClients();
+  const idx = cl.findIndex(c => c.id === id);
+  if(idx < 0) return;
+  cl[idx].replies = cl[idx].replies || [];
+  cl[idx].replies.push({ dt: new Date().toLocaleDateString('ar-EG'), txt });
+  DB[CUR] = cl; saveClients();
+  openClient(id);
+}
+
+function newMtgFor(name){
+  document.getElementById('f-cn').value = name;
+  STEP = 1; updateStepUI();
+  showScreen('s-new');
+}
+
+/* ────────────────────────────── KEYBOARD ────────────────────────────── */
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && document.getElementById('s-login').classList.contains('on')) login();
+});
+</script>
+</body>
+</html>
